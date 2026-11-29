@@ -29,6 +29,7 @@ function createAudioSenderFixture(loadEts) {
     '../protocol/Iap2Codec': codec,
     '../session/ProtocolLogger': { formatProtocolEvent: () => '' },
     './AudioRtpPacketFormat': loadEts('audio/AudioRtpPacketFormat.ets'),
+    './AudioRtpSession': loadEts('audio/AudioRtpSession.ets'),
     './AudioPcm': { swapPcmS16(data) {
       const result = data.slice();
       for (let offset = 0; offset < result.length; offset += 2) {

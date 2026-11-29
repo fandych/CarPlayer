@@ -5,6 +5,8 @@ import { concatBytes, toArrayBuffer } from '../protocol/Iap2Codec';
 import { getSocketAddressFamily, WifiNetworkLease } from '../network/WifiNetworkLease';
 import { formatProtocolEvent } from '../session/ProtocolLogger';
 import { swapPcmS16 } from './AudioPcm';
+import { AudioRtpSession, validateAudioRtpSession } from './AudioRtpSession';
+export { AudioRtpSession } from './AudioRtpSession';
 import {
   advanceAudioRtpTimestamp,
   buildAudioRtpHeader,
@@ -18,14 +20,6 @@ export {
   buildAudioRtpSyncPacket,
   SAMPLES_PER_PACKET
 } from './AudioRtpPacketFormat';
-
-export interface AudioRtpSession {
-  host: string;
-  dataPort: number;
-  controlPort: number;
-  streamKey: Uint8Array;
-  sampleRate: number;
-}
 
 const CHANNELS: number = 2;
 const PCM_BYTES_PER_PACKET: number = SAMPLES_PER_PACKET * CHANNELS * 2;
@@ -79,11 +73,7 @@ export class AudioRtpSender {
     if (this.running || this.hasStarted) {
       throw new Error('Audio RTP sender cannot be reused; create a sender for the new session');
     }
-    if (!session.host || session.dataPort < 1 || session.dataPort > 65535 ||
-      session.controlPort < 0 || session.controlPort > 65535 || session.streamKey.length !== 32 ||
-      (session.sampleRate !== 44100 && session.sampleRate !== 48000)) {
-      throw new Error('Invalid AirPlay audio stream configuration');
-    }
+    validateAudioRtpSession(session);
     this.hasStarted = true;
     const socket = netSocket.constructUDPSocketInstance();
     try {

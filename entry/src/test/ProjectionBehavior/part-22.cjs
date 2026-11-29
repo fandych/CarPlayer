@@ -219,6 +219,19 @@ test('background media encryption stays on TaskPool and surfaces worker failures
   assert.equal(aad.byteLength, 128);
 });
 
+test('audio RTP rejects invalid session configuration before starting', async () => {
+  const { sender, session } = audioSenderFixture();
+  for (const change of [
+    { host: '' }, { dataPort: 0 }, { dataPort: 65536 },
+    { controlPort: -1 }, { controlPort: 65536 },
+    { streamKey: new Uint8Array(31) }, { sampleRate: 32000 }
+  ]) {
+    await assert.rejects(() => sender.start({ ...session, ...change }), /Invalid AirPlay audio stream configuration/);
+  }
+  await sender.start(session);
+  await sender.stop();
+});
+
 test('Audio RTP keeps small per-packet ChaCha encryption off TaskPool', () => {
   const source = fs.readFileSync(path.join(sourceRoot, 'audio/AudioRtpSender.ets'), 'utf8');
   assert.match(source, /new MediaPacketCipher\(session\.streamKey,\s*false,\s*this\.log\)/);
